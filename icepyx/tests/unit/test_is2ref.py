@@ -290,6 +290,18 @@ def test_atl23_product():
     assert obs == expected
 
 
+def test_atl24_product():
+    lcds = "atl24"
+    obs = is2ref._validate_product(lcds)
+    expected = "ATL24"
+    assert obs == expected
+
+    ucds = "ATL24"
+    obs = is2ref._validate_product(ucds)
+    expected = "ATL24"
+    assert obs == expected
+
+
 ########## about_product ##########
 # Note: requires internet connection
 # could the github flat data option be used here? https://octo.github.com/projects/flat-data

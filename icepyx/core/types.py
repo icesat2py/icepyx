@@ -27,6 +27,7 @@ ICESat2ProductShortName = Literal[
     "ATL20",
     "ATL21",
     "ATL23",
+    "ATL24",
 ]
 
 CMRParamsBase = TypedDict(

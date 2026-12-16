@@ -46,6 +46,7 @@ def _validate_product(product):
             "ATL20",
             "ATL21",
             "ATL23",
+            "ATL24",
         ], error_msg
     else:
         raise TypeError(error_msg)

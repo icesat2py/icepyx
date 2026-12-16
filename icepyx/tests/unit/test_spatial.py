@@ -56,6 +56,17 @@ def test_intlist_with0_bbox():
     assert npfloatlist_bbox.extent == [0, -80, 90, -60]
 
 
+@pytest.mark.parametrize(
+    "spatial_extent",
+    [(-64, 66, -55, 72), ((-55, 68), (-55, 71), (-48, 71), (-55, 68)), {"bbox": 1}, 5],
+)
+def test_unsupported_extent_type_raises_at_init(spatial_extent):
+    # A tuple or other type used to give a Spatial with no extent type, which only failed
+    # later, at order time (#698)
+    with pytest.raises(TypeError, match="must be a list, a numpy array or a file name"):
+        spat.Spatial(spatial_extent)
+
+
 # ########## Bounding Box Assertion Error tests #############################################
 # (input for all of these tests is bad; ensuring the spatial class catches this)
 

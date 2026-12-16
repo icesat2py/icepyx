@@ -496,6 +496,13 @@ class Spatial:
 
             self._spatial_ext = [float(i) for i in arrpoly]
 
+        elif spatial_extent is not None:
+            raise TypeError(
+                "spatial_extent must be a list, a numpy array or a file name, not "
+                f"{type(spatial_extent).__name__}. For a bounding box, use a list such as "
+                "[-55, 68, -48, 71]."
+            )
+
         # check for cross dateline keyword submission
         if "xdateline" in kwarg:
             self._xdateln = kwarg["xdateline"]

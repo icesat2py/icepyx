@@ -1,4 +1,7 @@
+import pytest
+
 import icepyx as ipx
+import icepyx.core.query as query_module
 
 # ------------------------------------
 # 		Generic Query tests
@@ -99,3 +102,28 @@ def test_cmrparams_concept_id_matches_version():
     )
     assert reg_default.product_version == vcurr
     assert reg_default.CMRparams["concept_id"] == vcurr_concept_id
+
+
+@pytest.mark.parametrize("style", ["method", "property"])
+def test_concept_id_with_old_and_new_earthaccess(monkeypatch, style):
+    """
+    earthaccess < 1.0 has `DataCollection.concept_id()` as a method,
+    earthaccess >= 1.0 has it as a property. Query.concept_id should work with both.
+    """
+
+    class MethodCollection:
+        def concept_id(self):
+            return "C1234-NSIDC_CPRD"
+
+    class PropertyCollection:
+        concept_id = "C1234-NSIDC_CPRD"
+
+    collection = MethodCollection() if style == "method" else PropertyCollection()
+    monkeypatch.setattr(
+        query_module.earthaccess, "search_datasets", lambda **kwargs: [collection]
+    )
+    monkeypatch.setattr(query_module.is2ref, "latest_version", lambda product: "007")
+
+    reg = ipx.Query("ATL06", [-55, 68, -48, 71], ["2019-02-20", "2019-02-28"])
+
+    assert reg.concept_id == "C1234-NSIDC_CPRD"

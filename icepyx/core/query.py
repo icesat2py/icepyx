@@ -27,6 +27,17 @@ from icepyx.core.variables import Variables
 from icepyx.core.visualization import Visualize
 
 
+def _collection_concept_id(collection) -> str:
+    """
+    Return the concept ID of an earthaccess collection.
+
+    earthaccess < 1.0 has `DataCollection.concept_id()` as a method,
+    earthaccess >= 1.0 has it as a property.
+    """
+    concept_id = collection.concept_id
+    return concept_id() if callable(concept_id) else concept_id
+
+
 class GenQuery:
     """
     Base class for querying data.
@@ -566,7 +577,7 @@ class Query(GenQuery, EarthdataAuthMixin):
             short_name=short_name, version=version, cloud_hosted=True
         )
         if collections:
-            return collections[0].concept_id()
+            return _collection_concept_id(collections[0])
         else:
             raise ValueError(
                 f"Could not find concept ID for {self._prod} v{self._version}"
@@ -775,7 +786,7 @@ class Query(GenQuery, EarthdataAuthMixin):
             short_name=product, version=version, cloud_hosted=True
         )
         if collections:
-            return collections[0].concept_id()
+            return _collection_concept_id(collections[0])
         else:
             return None
 

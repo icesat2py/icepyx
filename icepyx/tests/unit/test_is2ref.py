@@ -1,5 +1,6 @@
 import pytest
 
+from icepyx.core.exceptions import NsidcQueryError
 import icepyx.core.is2ref as is2ref
 
 ########## _validate_product ##########
@@ -291,6 +292,33 @@ def test_atl23_product():
 
 
 ########## about_product ##########
+
+
+class _FakeResponse:
+    def __init__(self, status_code, content):
+        self.status_code = status_code
+        self.content = content
+
+
+@pytest.mark.parametrize(
+    "status, content, expected",
+    [
+        (500, b'{"errors": ["An Internal Error has occurred."]}', "Internal Error"),
+        (503, b"<html>Service Unavailable</html>", "HTTP 503"),
+    ],
+)
+def test_about_product_says_when_cmr_returns_an_error(
+    monkeypatch, status, content, expected
+):
+    # CMR being down used to surface as a bare KeyError: 'feed' (#682)
+    monkeypatch.setattr(
+        is2ref.requests, "get", lambda *a, **k: _FakeResponse(status, content)
+    )
+    with pytest.raises(NsidcQueryError, match="status.earthdata.nasa.gov") as err:
+        is2ref.latest_version("ATL06")
+    assert expected in str(err.value)
+
+
 # Note: requires internet connection
 # could the github flat data option be used here? https://octo.github.com/projects/flat-data
 # def test_product_info():

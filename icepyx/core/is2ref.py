@@ -8,6 +8,7 @@ import h5py
 import numpy as np
 import requests
 
+from icepyx.core.exceptions import NsidcQueryError
 from icepyx.core.urls import COLLECTION_SEARCH_BASE_URL
 
 # ICESat-2 specific reference functions
@@ -84,7 +85,17 @@ def about_product(prod):
     """
 
     response = requests.get(COLLECTION_SEARCH_BASE_URL, params={"short_name": prod})
-    results = json.loads(response.content)
+    try:
+        results = json.loads(response.content)
+    except ValueError:
+        results = {}
+    if "feed" not in results:
+        # CMR answers with an "errors" list (or a non-JSON page) when it's down
+        raise NsidcQueryError(
+            results.get("errors") or f"HTTP {response.status_code}",
+            msgtxt="CMR may be down (check https://status.earthdata.nasa.gov/ and"
+            " try again later). Error from CMR",
+        )
     return results
 
 
